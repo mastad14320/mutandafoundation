@@ -1,0 +1,9 @@
+# Editor and operating-system files
+.DS_Store
+.vscode/
+.idea/
+
+# Local environment files (never commit credentials)
+.env
+.env.*
+supabase/.temp/
