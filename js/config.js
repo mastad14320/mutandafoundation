@@ -1,6 +1,6 @@
 // Public Supabase configuration only. Never place a service-role or private key here.
-export const SUPABASE_URL = "";
-export const SUPABASE_ANON_KEY = "";
+export const SUPABASE_URL = "https://cbwotbubhmyyxxxxokhx.supabase.co";
+export const SUPABASE_ANON_KEY = "sb_publishable_ldKU91YGxZg3UmKj_gCaiQ_4KUaDSmV";
 
 // Optional public notification endpoint (for example a Formspree/Web3Forms URL).
 // Never place an API secret or Supabase service-role key here.
