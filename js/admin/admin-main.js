@@ -2,6 +2,12 @@ import { requireStaff } from "./auth-guard.js";
 import { deleteUnusedMedia, openMediaPicker } from "./media-picker.js";
 import { getPublicMediaUrl, getSupabase } from "../supabase-client.js";
 import { escapeHtml, formatFileSize } from "../utils.js";
+import { initHeroAdmin } from "./hero-admin.js";
+import { initLeadershipAdmin } from "./leadership-admin.js";
+import { initPartnersAdmin } from "./partners-admin.js";
+import { initProjectsAdmin } from "./projects-admin.js";
+import { initNewsAdmin } from "./news-admin.js";
+import { initResourcesAdmin } from "./resources-admin.js";
 
 const auth = await requireStaff();
 if (!auth) {
@@ -19,6 +25,8 @@ if (!auth) {
   const tabButtons = [...document.querySelectorAll("[data-tab]")];
   const panels = [...document.querySelectorAll("[data-panel]")];
   const title = document.querySelector("#admin-page-title");
+  const sidebarToggle = document.querySelector("#sidebar-toggle");
+  const sidebar = document.querySelector("#admin-sidebar");
 
   function activateTab(tabName, focus = false) {
     tabButtons.forEach((button) => {
@@ -38,6 +46,8 @@ if (!auth) {
     const activeButton = tabButtons.find((button) => button.dataset.tab === tabName);
     title.textContent = activeButton?.textContent.trim() || "Staff Admin";
     history.replaceState(null, "", `#${tabName}`);
+    sidebar?.classList.remove("is-open");
+    sidebarToggle?.setAttribute("aria-expanded", "false");
     if (tabName === "media") loadMediaLibrary();
   }
 
@@ -55,8 +65,15 @@ if (!auth) {
   const initialTab = location.hash.slice(1);
   activateTab(tabButtons.some((button) => button.dataset.tab === initialTab) ? initialTab : "hero");
 
-  const sidebarToggle = document.querySelector("#sidebar-toggle");
-  const sidebar = document.querySelector("#admin-sidebar");
+  await Promise.all([
+    initHeroAdmin(),
+    initLeadershipAdmin(),
+    initPartnersAdmin(),
+    initProjectsAdmin(),
+    initNewsAdmin(),
+    initResourcesAdmin(),
+  ]);
+
   sidebarToggle?.addEventListener("click", () => {
     const open = sidebarToggle.getAttribute("aria-expanded") === "true";
     sidebarToggle.setAttribute("aria-expanded", String(!open));
@@ -72,12 +89,20 @@ if (!auth) {
   const confirmButton = document.querySelector("#confirmation-confirm");
   let confirmAction = null;
 
-  window.confirmAdminAction = ({ title: dialogTitle, message, confirmLabel = "Confirm" }) => {
+  window.confirmAdminAction = ({ title: dialogTitle, message, confirmLabel = "Confirm", action }) => {
     document.querySelector("#confirmation-title").textContent = dialogTitle;
     document.querySelector("#confirmation-message").textContent = message;
     confirmButton.textContent = confirmLabel;
+    if (typeof action === "function") confirmAction = action;
     dialog.showModal();
   };
+
+  window.addEventListener("hashchange", () => {
+    const tabName = location.hash.slice(1);
+    if (tabButtons.some((button) => button.dataset.tab === tabName)) {
+      activateTab(tabName);
+    }
+  });
 
   dialog?.addEventListener("close", () => {
     if (dialog.returnValue === "confirm" && typeof confirmAction === "function") {
@@ -150,12 +175,38 @@ if (!auth) {
             <div class="media-library-card-body">
               <strong>${escapeHtml(asset.original_filename)}</strong>
               <small>${escapeHtml(asset.kind)} · ${escapeHtml(formatFileSize(asset.size_bytes))}</small>
+              ${asset.kind === "image" ? `
+                <form class="media-alt-form" data-alt-form="${escapeHtml(asset.id)}">
+                  <label for="alt-${escapeHtml(asset.id)}">Image alt text</label>
+                  <input id="alt-${escapeHtml(asset.id)}" name="alt_text" value="${escapeHtml(asset.alt_text || "")}" maxlength="250">
+                  <button class="admin-button admin-button--ghost admin-button--small" type="submit">Save alt text</button>
+                </form>
+              ` : ""}
               <button class="admin-button admin-button--danger admin-button--small" type="button" data-delete-media="${escapeHtml(asset.id)}">Delete</button>
             </div>
           </article>
         `;
       }));
       container.insertAdjacentHTML("beforeend", `<div class="media-library-grid">${cards.join("")}</div>`);
+
+      container.querySelectorAll("[data-alt-form]").forEach((form) => {
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const submitButton = form.querySelector('button[type="submit"]');
+          submitButton.disabled = true;
+          const altText = String(new FormData(form).get("alt_text") || "").trim();
+          const { error } = await supabase
+            .from("media_assets")
+            .update({ alt_text: altText || null })
+            .eq("id", form.dataset.altForm);
+          submitButton.disabled = false;
+          if (error) {
+            showToast(error.message, "error");
+            return;
+          }
+          showToast("Alt text saved.");
+        });
+      });
 
       container.querySelectorAll("[data-delete-media]").forEach((button) => {
         button.addEventListener("click", () => {
@@ -173,6 +224,7 @@ if (!auth) {
             title: "Delete media?",
             message: `Delete ${asset.original_filename}? This cannot be undone.`,
             confirmLabel: "Delete",
+            action: confirmAction,
           });
         });
       });

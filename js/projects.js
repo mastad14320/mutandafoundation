@@ -1,5 +1,5 @@
 import { getSupabase, getPublicMediaUrl } from "./supabase-client.js";
-import { escapeHtml, formatDate, setEmpty, setLoading, titleCase } from "./utils.js";
+import { escapeHtml, formatDate, setEmpty, setError, setLoading, titleCase } from "./utils.js";
 
 const state = { items: [], type: "all", programme: "all" };
 const container = document.querySelector("#projects-list");
@@ -55,6 +55,7 @@ function openDetail(item) {
     dialog = document.createElement("dialog");
     dialog.id = "project-detail";
     dialog.className = "detail-dialog";
+    dialog.setAttribute("aria-labelledby", "project-dialog-title");
     document.body.append(dialog);
   }
   dialog.innerHTML = `<div class="dialog-header"><h2 id="project-dialog-title">${escapeHtml(item.title)}</h2><button type="button" class="dialog-close" aria-label="Close project details">&times;</button></div><div class="dialog-body" id="project-dialog-body"></div>`;
@@ -94,7 +95,8 @@ async function loadProjects() {
     if (slug) openDetail(state.items.find((item) => item.slug === slug));
   } catch (error) {
     console.warn("Projects could not be loaded:", error.message);
-    setEmpty(container, "Projects unavailable", "Published projects and activities will appear here when Supabase is connected.");
+    setError(container, "Published projects and activities could not be loaded.");
+    container.querySelector("[data-retry]")?.addEventListener("click", loadProjects);
   }
 }
 

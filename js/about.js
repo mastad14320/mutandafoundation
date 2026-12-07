@@ -1,5 +1,5 @@
 import { getSupabase, getPublicMediaUrl } from "./supabase-client.js";
-import { escapeHtml, safeUrl, setEmpty, setLoading } from "./utils.js";
+import { escapeHtml, safeUrl, setEmpty, setError, setLoading } from "./utils.js";
 
 async function renderAssetUrl(asset) {
   if (!asset?.storage_path) return "";
@@ -33,12 +33,12 @@ async function loadLeadership() {
       if (!people.length) return "";
       return `<section class="directory-group" aria-labelledby="${key}-title"><h3 id="${key}-title">${label}</h3><div class="directory-grid">${people.map((person) => {
         const asset = person.image_asset;
-        return `<article class="profile-card" data-image-promise="${key}"><div class="profile-image"><span aria-hidden="true">${escapeHtml(person.name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase())}</span></div><div class="profile-card-body"><h4>${escapeHtml(person.name)}</h4><p class="profile-title">${escapeHtml(person.title)}</p>${person.biography ? `<p>${escapeHtml(person.biography)}</p>` : ""}</div></article>`;
+        return `<article class="profile-card" data-person-id="${escapeHtml(person.id)}"><div class="profile-image"><span aria-hidden="true">${escapeHtml(person.name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase())}</span></div><div class="profile-card-body"><h4>${escapeHtml(person.name)}</h4><p class="profile-title">${escapeHtml(person.title)}</p>${person.biography ? `<p>${escapeHtml(person.biography)}</p>` : ""}</div></article>`;
       }).join("")}</div></section>`;
     }).join("");
 
     for (const card of container.querySelectorAll(".profile-card")) {
-      const person = data.find((item) => card.querySelector(".profile-card-body h4")?.textContent === item.name);
+      const person = data.find((item) => item.id === card.dataset.personId);
       const url = person ? await renderAssetUrl(person.image_asset) : "";
       if (url) {
         const image = card.querySelector(".profile-image");
@@ -47,7 +47,8 @@ async function loadLeadership() {
     }
   } catch (error) {
     console.warn("Leadership could not be loaded:", error.message);
-    setEmpty(container, "Leadership unavailable", "Verified profiles will appear here when available.");
+    setError(container, "Verified leadership profiles could not be loaded.");
+    container.querySelector("[data-retry]")?.addEventListener("click", loadLeadership);
   }
 }
 
@@ -75,7 +76,8 @@ async function loadPartnerships() {
     }
   } catch (error) {
     console.warn("Partnerships could not be loaded:", error.message);
-    setEmpty(container, "Partnerships unavailable", "Verified partnerships will appear here when available.");
+    setError(container, "Verified partnerships could not be loaded.");
+    container.querySelector("[data-retry]")?.addEventListener("click", loadPartnerships);
   }
 }
 

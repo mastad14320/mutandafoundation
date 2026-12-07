@@ -1,5 +1,5 @@
 import { getSupabase, getPublicMediaUrl } from "./supabase-client.js";
-import { escapeHtml, formatDate, setEmpty, setLoading } from "./utils.js";
+import { escapeHtml, formatDate, setEmpty, setError, setLoading } from "./utils.js";
 
 const container = document.querySelector("#news-content");
 
@@ -48,7 +48,8 @@ async function loadNews() {
     }
   } catch (error) {
     console.warn("News could not be loaded:", error.message);
-    setEmpty(container, "News unavailable", "Approved news and updates will appear here when Supabase is connected.");
+    setError(container, "Approved news and updates could not be loaded.");
+    container.querySelector("[data-retry]")?.addEventListener("click", loadNews);
   }
 }
 

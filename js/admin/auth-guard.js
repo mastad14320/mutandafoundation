@@ -25,6 +25,12 @@ export async function requireStaff({ redirect = true } = {}) {
       return null;
     }
 
+    supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT" || event === "USER_DELETED") {
+        window.location.replace("login.html");
+      }
+    });
+
     return { supabase, session, profile };
   } catch (error) {
     console.error("Staff authentication could not be verified:", error);

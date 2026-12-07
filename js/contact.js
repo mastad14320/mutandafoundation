@@ -18,6 +18,7 @@ function showAlert(type, text) {
 
 function setSubmitting(submitting) {
   submitButton.disabled = submitting;
+  form.setAttribute("aria-busy", String(submitting));
   submitButton.innerHTML = submitting
     ? '<span class="spinner spinner--small" aria-hidden="true"></span><span>Submitting…</span>'
     : "<span>Submit enquiry</span>";
@@ -73,11 +74,14 @@ form?.addEventListener("submit", async (event) => {
 
     if (CONTACT_EMAIL_HOOK_URL) {
       try {
-        await fetch(CONTACT_EMAIL_HOOK_URL, {
+        const hookResponse = await fetch(CONTACT_EMAIL_HOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name, email, phone, subject, message: body }),
         });
+        if (!hookResponse.ok) {
+          throw new Error(`Email notification returned ${hookResponse.status}`);
+        }
       } catch (hookError) {
         console.warn("Contact email notification could not be delivered:", hookError.message);
       }

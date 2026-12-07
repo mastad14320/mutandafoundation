@@ -1,5 +1,5 @@
 import { getSupabase, getPublicMediaUrl } from "./supabase-client.js";
-import { escapeHtml, formatDate, safeUrl, setEmpty, setLoading } from "./utils.js";
+import { escapeHtml, formatDate, safeUrl, setEmpty, setError, setLoading } from "./utils.js";
 
 const defaultHero = {
   heading: "Welcome to Mutanda Foundation – Uganda",
@@ -93,8 +93,15 @@ async function loadCards(table, container, kind) {
     container.innerHTML = `<div class="${kind === "project" ? "project-grid" : "news-grid"}">${cards.join("")}</div>`;
   } catch (error) {
     console.warn(`${kind} cards could not be loaded:`, error.message);
-    setEmpty(container, kind === "project" ? "Projects unavailable" : "News unavailable",
-      "Published content will appear here once Supabase is connected.");
+    setError(
+      container,
+      kind === "project"
+        ? "Published projects and activities could not be loaded."
+        : "Recent news and updates could not be loaded.",
+    );
+    container.querySelector("[data-retry]")?.addEventListener("click", () => {
+      loadCards(table, container, kind);
+    });
   }
 }
 

@@ -1,5 +1,5 @@
 import { getSupabase, getPublicMediaUrl } from "./supabase-client.js";
-import { escapeHtml, formatDate, formatFileSize, setEmpty, setLoading } from "./utils.js";
+import { escapeHtml, formatDate, formatFileSize, setEmpty, setError, setLoading } from "./utils.js";
 
 const container = document.querySelector("#resources-list");
 const filterContainer = document.querySelector("#resource-filters");
@@ -70,7 +70,8 @@ async function loadResources() {
     await render();
   } catch (error) {
     console.warn("Resources could not be loaded:", error.message);
-    setEmpty(container, "Publications unavailable", "Final authorised reports and publications will appear here when Supabase is connected.");
+    setError(container, "Final authorised reports and publications could not be loaded.");
+    container.querySelector("[data-retry]")?.addEventListener("click", loadResources);
   }
 }
 

@@ -72,30 +72,78 @@ export async function openMediaPicker({ kind = "image", title = "Choose media", 
   content.innerHTML = `
     <div class="media-picker-toolbar">
       <label class="upload-dropzone" for="media-picker-file">
+        <img id="media-picker-preview" class="upload-preview" alt="" hidden>
         <strong>Upload ${kind === "document" ? "a PDF" : "an image"}</strong>
         <span>Drag and drop or choose a file</span>
         <input id="media-picker-file" type="file" accept="${kind === "document" ? "application/pdf" : "image/jpeg,image/png,image/webp"}">
       </label>
+      <p id="media-picker-upload-status" class="media-upload-status" aria-live="polite"></p>
     </div>
     <div id="media-picker-grid" class="media-picker-grid" role="status">Loading media…</div>
   `;
   dialog.showModal();
 
   const input = content.querySelector("#media-picker-file");
-  input.addEventListener("change", async () => {
-    const file = input.files?.[0];
+  const dropzone = content.querySelector(".upload-dropzone");
+  const status = content.querySelector("#media-picker-upload-status");
+  const preview = content.querySelector("#media-picker-preview");
+
+  async function uploadFile(file) {
     if (!file) return;
+    const validationError = validateUpload(file, kind);
+    status.textContent = validationError;
+    status.className = `media-upload-status ${validationError ? "is-error" : ""}`;
+    if (validationError) return;
+
     try {
       input.disabled = true;
+      status.textContent = `Uploading ${file.name}…`;
+      status.className = "media-upload-status";
       const asset = await uploadMedia(file, kind);
       if (typeof onSelect === "function") onSelect(asset);
       dialog.close();
     } catch (error) {
       content.querySelector("#media-picker-grid").innerHTML =
         `<div class="error-state" role="alert">${escapeHtml(error.message)}</div>`;
+      status.textContent = error.message;
+      status.className = "media-upload-status is-error";
     } finally {
       input.disabled = false;
     }
+  }
+
+  input.addEventListener("change", () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    if (kind === "image") {
+      preview.src = URL.createObjectURL(file);
+      preview.hidden = false;
+      preview.alt = "Preview of selected image";
+    }
+    uploadFile(file);
+  });
+
+  ["dragenter", "dragover"].forEach((eventName) => {
+    dropzone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      dropzone.classList.add("is-dragging");
+    });
+  });
+  ["dragleave", "drop"].forEach((eventName) => {
+    dropzone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      dropzone.classList.remove("is-dragging");
+    });
+  });
+  dropzone.addEventListener("drop", (event) => {
+    const file = event.dataTransfer?.files?.[0];
+    if (!file) return;
+    if (kind === "image") {
+      preview.src = URL.createObjectURL(file);
+      preview.hidden = false;
+      preview.alt = "Preview of dropped image";
+    }
+    uploadFile(file);
   });
 
   await renderMediaGrid(kind, onSelect);

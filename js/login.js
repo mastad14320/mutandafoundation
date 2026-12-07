@@ -16,6 +16,7 @@ passwordToggle?.addEventListener("click", () => {
   const showing = password.type === "text";
   password.type = showing ? "password" : "text";
   passwordToggle.textContent = showing ? "Show" : "Hide";
+  passwordToggle.setAttribute("aria-label", showing ? "Show password" : "Hide password");
   passwordToggle.setAttribute("aria-pressed", String(!showing));
 });
 
