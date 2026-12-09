@@ -73,9 +73,9 @@ The homepage and About Us copy must not be published until the source wording is
 | Decision | Status | Required information |
 |---|---|---|
 | Primary admin | Pending | Supabase Auth email and authorised name |
-| Editor accounts | Pending | Approved staff names and invitation emails |
-| Public sign-up | Out of scope and must remain disabled | Supabase Auth setting |
-| Initial admin role assignment | Pending | Bootstrap the primary admin in Supabase Auth and insert the matching `admin` profile; the admin can invite later staff from the website |
+| Editor accounts | Pending | Approved staff email addresses to promote after signup |
+| Public sign-up | Required | Enable Supabase Auth email/password signup and email confirmation; new accounts receive only the `user` role |
+| Initial admin role assignment | Pending | Bootstrap the primary admin in Supabase Auth and insert the matching `admin` profile; the admin can promote later accounts from the website |
 
 No staff account details have been supplied or fabricated in this repository.
 

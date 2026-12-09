@@ -16,7 +16,7 @@
       <div class="login-heading">
         <span class="eyebrow">Staff workspace</span>
         <h1 id="login-title">Sign in</h1>
-        <p>Use the email address and password created by the Foundation administrator.</p>
+        <p>Sign in to your account, or create one and request staff access from the chief administrator.</p>
       </div>
       <div id="login-alert" class="login-alert" aria-live="polite"></div>
       <form id="login-form" class="login-form" novalidate>
@@ -33,18 +33,25 @@
           Sign in
         </button>
       </form>
-      <section id="invite-setup" class="invite-setup" hidden aria-labelledby="invite-title">
-        <h2 id="invite-title">Set your password</h2>
-        <p id="invite-message">Choose a password to activate your staff account.</p>
-        <form id="invite-password-form" class="login-form" novalidate>
-          <label for="new-password">New password</label>
-          <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="12" required>
+      <div class="login-divider" aria-hidden="true"><span>or create an account</span></div>
+      <section class="signup-section" aria-labelledby="signup-title">
+        <h2 id="signup-title">Create account</h2>
+        <p>New accounts start as User. The chief administrator must approve staff access before you can open the workspace.</p>
+        <form id="signup-form" class="login-form" novalidate>
+          <label for="signup-name">Full name</label>
+          <input id="signup-name" name="display_name" type="text" autocomplete="name" maxlength="120" required>
 
-          <label for="confirm-password">Confirm password</label>
-          <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="12" required>
+          <label for="signup-email">Email address</label>
+          <input id="signup-email" name="email" type="email" autocomplete="email" maxlength="254" required>
 
-          <button id="invite-submit" class="admin-button admin-button--primary login-submit" type="submit">
-            Set password
+          <label for="signup-password">Password</label>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="12" required>
+
+          <label for="signup-confirm-password">Confirm password</label>
+          <input id="signup-confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="12" required>
+
+          <button id="signup-submit" class="admin-button admin-button--ghost login-submit" type="submit">
+            Create account
           </button>
         </form>
       </section>

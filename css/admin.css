@@ -51,15 +51,33 @@
   color: var(--color-slate);
 }
 
-.invite-setup h2 {
+.signup-section h2 {
   margin: 0 0 var(--space-2);
   color: var(--color-navy);
   font-size: var(--text-xl);
 }
 
-.invite-setup > p {
+.signup-section > p {
   margin: 0 0 var(--space-5);
   color: var(--color-slate);
+}
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-6) 0;
+  color: var(--color-slate);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.login-divider::before,
+.login-divider::after {
+  height: 1px;
+  flex: 1;
+  background: var(--color-border);
+  content: "";
 }
 
 .login-form,
@@ -344,21 +362,7 @@
   color: var(--color-slate);
 }
 
-.staff-management .module-toolbar {
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.staff-invite-form {
-  max-width: 46rem;
-  max-height: none;
-  overflow: visible;
-  padding-top: 0;
-}
-
-.staff-invite-form select {
+.staff-account-table select {
   width: 100%;
   min-height: 48px;
   padding: 0.65rem var(--space-3);
@@ -368,18 +372,16 @@
   border-radius: var(--radius-sm);
 }
 
-.staff-invite-note,
-.staff-invite-status {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: var(--color-slate);
-  font-size: var(--text-sm);
+.staff-account-table {
+  min-width: 46rem;
 }
 
-.staff-invite-status:not(:empty) {
-  padding: var(--space-3);
-  background: #f8fafc;
-  border-radius: var(--radius-sm);
+.staff-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4);
 }
 
 .module-toolbar-actions {
@@ -938,6 +940,11 @@
   .admin-table th:nth-child(n+3),
   .admin-table td:nth-child(n+3) {
     display: none;
+  }
+
+  .staff-account-table th:nth-child(n+3),
+  .staff-account-table td:nth-child(n+3) {
+    display: table-cell;
   }
 }
 

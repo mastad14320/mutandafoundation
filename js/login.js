@@ -4,12 +4,10 @@ import { escapeHtml } from "./utils.js";
 const form = document.querySelector("#login-form");
 const alertBox = document.querySelector("#login-alert");
 const submitButton = document.querySelector("#login-submit");
+const signupForm = document.querySelector("#signup-form");
+const signupSubmit = document.querySelector("#signup-submit");
 const password = document.querySelector("#password");
 const passwordToggle = document.querySelector("#password-toggle");
-const inviteSetup = document.querySelector("#invite-setup");
-const inviteForm = document.querySelector("#invite-password-form");
-const inviteSubmit = document.querySelector("#invite-submit");
-const inviteMode = new URLSearchParams(window.location.search).get("invite") === "1";
 
 function showAlert(message, type = "error") {
   alertBox.className = `login-alert login-alert--${type}`;
@@ -30,20 +28,6 @@ async function checkExistingSession() {
     const { data, error } = await supabase.auth.getSession();
     if (error) throw error;
     if (!data?.session) {
-      if (inviteMode) {
-        document.querySelector("#login-form").hidden = true;
-        inviteSetup.hidden = false;
-        document.querySelector("#invite-title").textContent = "Invitation link unavailable";
-        document.querySelector("#invite-message").textContent =
-          "This invitation link may have expired or already been used. Ask an administrator to send a new invitation.";
-        inviteForm.hidden = true;
-      }
-      return;
-    }
-
-    if (inviteMode) {
-      document.querySelector("#login-form").hidden = true;
-      inviteSetup.hidden = false;
       return;
     }
 
@@ -56,23 +40,25 @@ async function checkExistingSession() {
 
     if (profile && ["admin", "editor"].includes(profile.role)) {
       window.location.replace("admin.html");
+    } else if (profile?.role === "user") {
+      await supabase.auth.signOut();
+      showAlert("Your account is registered and waiting for the chief administrator to grant staff access.", "success");
     }
   } catch (error) {
     console.error("Existing session could not be checked:", error);
-    if (inviteMode) {
-      showAlert("The invitation could not be verified. Ask an administrator to send a new invitation.");
-    }
   }
 }
 
-inviteForm?.addEventListener("submit", async (event) => {
+signupForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!inviteForm.checkValidity()) {
-    inviteForm.reportValidity();
+  if (!signupForm.checkValidity()) {
+    signupForm.reportValidity();
     return;
   }
 
-  const formData = new FormData(inviteForm);
+  const formData = new FormData(signupForm);
+  const displayName = String(formData.get("display_name") || "").trim();
+  const email = String(formData.get("email") || "").trim().toLowerCase();
   const passwordValue = String(formData.get("password") || "");
   const confirmPassword = String(formData.get("confirm_password") || "");
   if (passwordValue !== confirmPassword) {
@@ -80,23 +66,36 @@ inviteForm?.addEventListener("submit", async (event) => {
     return;
   }
 
-  inviteSubmit.disabled = true;
-  inviteSubmit.textContent = "Setting password…";
+  signupSubmit.disabled = true;
+  signupSubmit.textContent = "Creating account…";
   alertBox.innerHTML = "";
 
   try {
     const supabase = await getSupabase();
-    const { error } = await supabase.auth.updateUser({ password: passwordValue });
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password: passwordValue,
+      options: {
+        data: { display_name: displayName },
+        emailRedirectTo: `${window.location.origin}/login.html`,
+      },
+    });
     if (error) throw error;
+    if (!data.user) throw new Error("No account was returned from sign-up.");
 
-    showAlert("Password set. Opening the staff workspace…", "success");
-    window.setTimeout(() => window.location.replace("admin.html"), 700);
+    signupForm.reset();
+    showAlert(
+      data.session
+        ? "Account created. It starts as User; the chief administrator must grant staff access before you can sign in to the workspace."
+        : "Account created. Check your email to confirm the address. The chief administrator can then grant staff access.",
+      "success",
+    );
   } catch (error) {
-    console.error("Invitation password setup failed:", error);
-    showAlert("Your password could not be set. Reopen the invitation link or ask an administrator for help.");
+    console.error("Account registration failed:", error);
+    showAlert(error.message || "Account registration failed. Check your details and try again.");
   } finally {
-    inviteSubmit.disabled = false;
-    inviteSubmit.textContent = "Set password";
+    signupSubmit.disabled = false;
+    signupSubmit.textContent = "Create account";
   }
 });
 
@@ -135,7 +134,9 @@ form?.addEventListener("submit", async (event) => {
 
     if (!profile || !["admin", "editor"].includes(profile.role)) {
       await supabase.auth.signOut();
-      showAlert("This account does not have staff access.");
+      showAlert(profile?.role === "user"
+        ? "Your account is waiting for the chief administrator to grant staff access."
+        : "This account does not have staff access.");
       return;
     }
 

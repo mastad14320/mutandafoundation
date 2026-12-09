@@ -27,7 +27,7 @@ Deliver a clean, zero-build public website paired with an intuitive, password-pr
 
 ### Included in MVP
 - Responsive public website (`index.html`, `about.html`, `projects.html`, `news.html`, `resources.html`, `contact.html`)
-- Staff authentication via Supabase Auth (`login.html` + `admin.html`)
+- Supabase Auth account signup and staff authentication (`login.html` + `admin.html`); new accounts receive the `user` role until an admin promotes them
 - User-friendly admin management for:
   1. **Site Images & Homepage Hero** (background photo, heading, subtitle, CTA button, alt text, focal point, live preview)
   2. **Leadership & Governance** (Founder, Board of Directors, Executive & Governance profiles, order, photos)
@@ -38,7 +38,6 @@ Deliver a clean, zero-build public website paired with an intuitive, password-pr
 - Working Contact & Partnership Enquiry Form
 
 ### Excluded from MVP
-- Public user accounts or self-registration
 - Online donations or payment gateways
 - Build pipelines, Node.js servers, or third-party CMS platforms
 - Multi-stage editorial approval workflows or custom analytics dashboards
@@ -88,7 +87,7 @@ Deliver a clean, zero-build public website paired with an intuitive, password-pr
 ## 4. User-Friendly Admin Portal (`admin.html`)
 
 Designed specifically for non-technical Foundation staff:
-- **Authentication (`login.html`):** Simple Email + Password sign-in via Supabase Auth (`supabase.auth.signInWithPassword`). Unauthenticated users visiting `admin.html` are immediately redirected to `login.html`.
+- **Authentication (`login.html`):** Email/password account signup and sign-in via Supabase Auth. New accounts start as `user`; only admins and editors can access `admin.html`, and unauthenticated or unapproved users are redirected to `login.html`.
 - **Clean Tabbed Navigation:**
   1. **Homepage Hero** — Edit headline, subtext, CTA button, and pick/upload background image with a **live visual preview** before clicking Save.
   2. **Leadership & Governance** — Add/edit people, choose category (`Founder`, `Board`, `Executive`, `Governance`), upload portrait, set display order, toggle Published/Draft.
@@ -97,13 +96,13 @@ Designed specifically for non-technical Foundation staff:
   5. **News & Updates** — Write articles with automatic URL slug generation, upload cover image, toggle Published/Draft.
   6. **Reports & Publications** — Upload PDF reports (up to 20 MB), add optional cover image, set category and date, toggle Published/Draft.
   7. **Media Library** — Browse all uploaded images and PDFs, edit alt text, see file sizes, and safely delete unused files.
-  8. **Staff Access (admins only)** — Invite an admin or editor by email. The recipient follows a secure invitation link and sets their own password; public sign-up remains disabled.
+  8. **Staff Access (admins only)** — Review registered accounts and change their role from `user` to `editor` or `admin`.
 - **Built-in Safeguards for Staff:**
   - Drag-and-drop file upload with instant image preview and file-size/type feedback.
   - One-click **Publish / Unpublish** switch on every table row.
   - Confirmation modal before deleting any record or media file.
   - Automatic toast notifications (*"Changes saved and live on website"*).
-  - Staff invitations are issued by an admin-authorized Supabase Edge Function; its service-role key is never exposed to the browser.
+  - Account role changes are handled by an admin-authorized Supabase Edge Function; its service-role key is never exposed to the browser.
 
 ## 5. Security, Accessibility & SEO
 

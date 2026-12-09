@@ -20,7 +20,8 @@ This is an **MVP** built with **plain HTML, CSS, and Vanilla JavaScript** connec
 
 ### MVP includes
 - Public website pages (`index.html`, `about.html`, `projects.html`, `news.html`, `resources.html`, `contact.html`)
-- Supabase Authentication for invited staff (`login.html` / `admin.html`)
+- Supabase Authentication for registered accounts (`login.html` / `admin.html`)
+- Public account signup through Supabase Auth; new accounts default to the restricted `user` role
 - User-friendly admin CRUD for:
   - Homepage hero & site images
   - Leadership and governance
@@ -31,7 +32,6 @@ This is an **MVP** built with **plain HTML, CSS, and Vanilla JavaScript** connec
 - Contact form and enquiry submission
 
 ### Explicitly out of scope unless separately approved
-- Public user accounts or public registration
 - Frontend build tools or frameworks (no Next.js, React, Webpack, Vite, or TypeScript compilation)
 - Standalone backend servers (no Express, Fastify, Django)
 - Donations, payment processing, or financial accounting
@@ -49,7 +49,7 @@ This is an **MVP** built with **plain HTML, CSS, and Vanilla JavaScript** connec
 
 ### Backend & Cloud Services
 - **Supabase JS Client via CDN** (`https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2`)
-- **Supabase Auth** for invited staff authentication
+- **Supabase Auth** for email/password signup, email confirmation, and staff authentication
 - **Supabase Postgres** for application data and content metadata
 - **Supabase Storage** for public images and downloadable PDF publications
 - **Static Hosting** (Vercel, GitHub Pages, or Netlify) with HTTPS/SSL enabled
@@ -61,8 +61,8 @@ This is an **MVP** built with **plain HTML, CSS, and Vanilla JavaScript** connec
 - Static hosting deploys pull requests as previews and `main` as production.
 - Public Supabase credentials (`SUPABASE_URL` and `SUPABASE_ANON_KEY`) live in a single configuration module (`js/config.js`).
 - **CRITICAL SECURITY RULE:** Never put `SUPABASE_SERVICE_ROLE_KEY` or any private email API secret in frontend JavaScript or HTML files.
-- The `invite-staff` Edge Function verifies the caller's Supabase session and `admin` profile role before using its server-side service-role key to send invitations and create staff profiles.
-- Configure the Edge Function's `APP_BASE_URL` and comma-separated `APP_ALLOWED_ORIGINS` secrets for the deployed site. Allow `${APP_BASE_URL}/login.html?invite=1` in Supabase Auth's redirect URL settings.
+- The `manage-staff` Edge Function verifies the caller's Supabase session and `admin` profile role before using its server-side service-role key to list accounts or change roles.
+- Configure the Edge Function's comma-separated `APP_ALLOWED_ORIGINS` secret for the deployed site. Allow the site's `/login.html` URL in Supabase Auth redirect URL settings for email confirmation.
 - Separate Supabase projects should be used for development/staging and production where practical.
 
 ## 5. Roles and Authorisation
@@ -75,6 +75,11 @@ Because this is a client-side static frontend talking directly to Supabase, **UI
 - Submits the contact form
 - Cannot access unpublished content, staff profiles, or mutate any database/storage records
 
+### Registered user
+- Creates an account with email and password through `login.html`
+- Receives the `user` role automatically and remains outside the staff workspace until an admin promotes the account
+- Cannot manage content, view staff-only data, or invoke staff-management functions
+
 ### Editor
 - Signs in through Supabase Auth
 - Creates, edits, publishes, unpublishes, and archives content across all managed sections (Hero/Images, Leadership/Governance, Partnerships/Donors, Projects/Activities, News, Publications)
@@ -83,11 +88,9 @@ Because this is a client-side static frontend talking directly to Supabase, **UI
 
 ### Admin
 - Performs all Editor actions
-- Manages staff roles in `public.profiles` (assigning `admin` or `editor` to invited Supabase Auth users)
-- Invites admins and editors from the Staff Access tab; recipients set their password through the emailed Supabase invitation link
-- Cannot enable public self-registration
+- Manages registered account roles in `public.profiles`, promoting users to `admin` or `editor` or returning them to `user`
 
-The initial admin account is bootstrapped in the Supabase Dashboard. Thereafter, only an admin can send invitations through the `invite-staff` Supabase Edge Function. Keep public sign-up disabled, and keep the Edge Function service-role key in Supabase secrets only.
+The initial admin account is bootstrapped in the Supabase Dashboard. Enable Supabase Auth public sign-up; a database trigger assigns each new account the `user` role. Only an admin can change account roles through the `manage-staff` Supabase Edge Function. Keep its service-role key in Supabase secrets only.
 
 ## 6. Public Information Architecture
 
@@ -134,7 +137,7 @@ Store SQL migration files in `supabase/migrations/`. Every table must have RLS e
 ```sql
 create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
-  role text not null check (role in ('admin', 'editor')),
+  role text not null default 'user' check (role in ('user', 'admin', 'editor')),
   display_name text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -332,7 +335,7 @@ $$;
 │   └── admin/
 │       ├── auth-guard.js   # Redirects unauthenticated/non-staff users to login.html
 │       ├── admin-main.js   # Tab router, toast notifications, shared modal helpers
-│       ├── staff-admin.js  # Admin-only staff invitation form
+│       ├── staff-admin.js  # Admin-only account and role manager
 │       ├── media-picker.js # Reusable image/PDF uploader & library modal for all forms
 │       ├── hero-admin.js   # Live preview & save for homepage hero
 │       ├── leadership-admin.js
@@ -345,11 +348,12 @@ $$;
 │       └── mutanda-logo.png
 ├── supabase/
 │   ├── functions/
-│   │   └── invite-staff/
-│   │       └── index.ts   # Admin-authorized staff invitations; service key stays server-side
+│   │   └── manage-staff/
+│   │       └── index.ts   # Admin-authorized account listing/role changes; service key stays server-side
 │   └── migrations/
 │       ├── 001_initial_schema.sql
-│       └── 002_rls_and_storage.sql
+│       ├── 002_rls_and_storage.sql
+│       └── 003_public_signup_and_user_roles.sql
 ├── spec.md
 ├── context.md
 └── build_phases.md

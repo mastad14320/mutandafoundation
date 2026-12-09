@@ -1,24 +1,22 @@
 # Mutanda Foundation Staff Admin Quick Start
 
-## Sign in
+## Create an account and sign in
 
-1. Open `/login.html`.
-2. Enter the email address and password you set from your invitation email.
-3. Select **Sign in**.
-4. If access is denied, sign out of that account and ask an administrator to confirm the staff role in `public.profiles`.
+1. Open `/login.html` and complete **Create account** with your name, email, and a password of at least 12 characters.
+2. Confirm your email if requested.
+3. Ask the chief administrator to review your account and grant **Editor** or **Admin** access.
+4. Once approved, enter your email and password under **Sign in**.
 
-Use a strong password and do not share login details. Public sign-up is disabled.
+New accounts start with the restricted **User** role and cannot access the staff workspace until promoted. Use a strong password and do not share login details.
 
-## Invite an admin or editor
+## Promote registered accounts
 
-Only an administrator can manage staff invitations.
+Only an administrator can manage account roles.
 
 1. Sign in and open **Staff Access** in the sidebar.
-2. Enter the staff member's email address and choose **Editor** or **Admin**.
-3. Select **Send invitation**. The recipient receives an email with a secure link.
-4. The recipient follows the link, chooses and confirms a password, then signs in to the workspace.
-
-If the email address already has a Supabase account, the invitation cannot be sent through this flow. Ask the primary administrator to review that account in Supabase. Do not share or create a password on another person's behalf.
+2. Locate the registered account and choose **Editor** or **Admin**.
+3. Select **Save role**. The account can access staff tools after signing in again.
+4. Choose **User** to revoke staff access. The last administrator cannot be demoted.
 
 ## Workspace
 
@@ -65,10 +63,9 @@ Only publish verified contact details and approved copy. Do not replace the Foun
 
 ### Sign-in does not work
 
-- Confirm the email and password.
-- Confirm the account is invited and staff access is enabled.
-- If the login page reports staff-access restrictions, ask an administrator to check the account role.
-- If an invitation link has expired or was already used, ask an administrator to send a new invitation.
+- Confirm your email address and password.
+- If the page says your account is waiting for staff access, ask the chief administrator to promote your account.
+- If sign-up fails, confirm public email/password sign-up is enabled in Supabase Auth.
 
 ### A draft does not appear publicly
 

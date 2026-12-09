@@ -1,3 +1,5 @@
+import { escapeHtml } from "../utils.js";
+
 export async function initStaffAdmin(supabase) {
   const container = document.querySelector("#staff-management");
   if (!container) return;
@@ -6,68 +8,102 @@ export async function initStaffAdmin(supabase) {
     <section class="admin-module staff-management">
       <div class="module-toolbar">
         <div>
-          <h2>Invite a staff member</h2>
-          <p>Send a secure email invitation. The recipient will choose their own password.</p>
+          <h2>Manage accounts</h2>
+          <p>New accounts start as User. Change a role to Editor or Admin to grant staff access.</p>
         </div>
+        <button id="staff-refresh" class="admin-button admin-button--ghost" type="button">Refresh</button>
       </div>
-      <form id="staff-invite-form" class="record-form staff-invite-form">
-        <div class="admin-field admin-field--wide">
-          <label for="staff-email">Staff email address</label>
-          <input id="staff-email" name="email" type="email" autocomplete="email" maxlength="254" required>
-        </div>
-        <div class="admin-field admin-field--wide">
-          <label for="staff-role">Access level</label>
-          <select id="staff-role" name="role" required>
-            <option value="editor">Editor — manage website content</option>
-            <option value="admin">Admin — manage content and invite staff</option>
-          </select>
-        </div>
-        <p class="staff-invite-note">The invitation link lets the recipient set a password. Public sign-up remains disabled.</p>
-        <div class="record-form-actions">
-          <button id="staff-invite-submit" class="admin-button admin-button--primary" type="submit">Send invitation</button>
-        </div>
-        <p id="staff-invite-status" class="staff-invite-status" role="status" aria-live="polite"></p>
-      </form>
+      <div id="staff-account-list" aria-live="polite"></div>
     </section>
   `;
 
-  const form = container.querySelector("#staff-invite-form");
-  const submitButton = container.querySelector("#staff-invite-submit");
-  const status = container.querySelector("#staff-invite-status");
+  const list = container.querySelector("#staff-account-list");
+  let currentPage = 1;
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!form.reportValidity()) return;
+  async function invokeStaffApi(body) {
+    const { data, error } = await supabase.functions.invoke("manage-staff", { body });
+    if (error) {
+      const response = error.context instanceof Response
+        ? await error.context.clone().json()
+        : null;
+      throw new Error(response?.error || error.message);
+    }
+    if (data?.error) throw new Error(data.error);
+    return data;
+  }
 
-    const formData = new FormData(form);
-    const email = String(formData.get("email") || "").trim().toLowerCase();
-    const role = String(formData.get("role") || "");
-    submitButton.disabled = true;
-    submitButton.textContent = "Sending invitation…";
-    status.textContent = "";
+  async function loadUsers(page = 1) {
+    currentPage = page;
+    list.innerHTML = '<div class="loading-state" role="status"><span class="spinner" aria-hidden="true"></span><span>Loading accounts…</span></div>';
 
     try {
-      const { data, error } = await supabase.functions.invoke("invite-staff", {
-        body: { email, role },
-      });
-      if (error) {
-        const response = error.context instanceof Response
-          ? await error.context.clone().json()
-          : null;
-        throw new Error(response?.error || error.message);
+      const { users, hasMore } = await invokeStaffApi({ action: "list", page });
+      if (!users?.length && page === 1) {
+        list.innerHTML = '<div class="empty-state"><h3>No accounts yet</h3><p>Registered accounts will appear here.</p></div>';
+        return;
       }
-      if (data?.error) throw new Error(data.error);
 
-      status.textContent = `Invitation sent to ${email}. They can use the emailed link to set their password.`;
-      window.showAdminToast("Staff invitation sent.");
-      form.reset();
+      const rows = users.map((user) => `
+        <tr>
+          <td class="admin-table-title">${escapeHtml(user.display_name || "—")}</td>
+          <td>${escapeHtml(user.email || "Email unavailable")}</td>
+          <td><span class="status-pill ${user.confirmed ? "status-pill--published" : "status-pill--draft"}">${user.confirmed ? "Confirmed" : "Unconfirmed"}</span></td>
+          <td>
+            <label class="visually-hidden" for="staff-role-${escapeHtml(user.id)}">Role for ${escapeHtml(user.email || "account")}</label>
+            <select id="staff-role-${escapeHtml(user.id)}" data-staff-role="${escapeHtml(user.id)}">
+              <option value="user" ${user.role === "user" ? "selected" : ""}>User</option>
+              <option value="editor" ${user.role === "editor" ? "selected" : ""}>Editor</option>
+              <option value="admin" ${user.role === "admin" ? "selected" : ""}>Admin</option>
+            </select>
+          </td>
+          <td><button class="admin-button admin-button--ghost admin-button--small" type="button" data-save-role="${escapeHtml(user.id)}">Save role</button></td>
+        </tr>
+      `).join("");
+
+      list.innerHTML = `
+        <div class="admin-table-wrap">
+          <table class="admin-table staff-account-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Email status</th><th>Role</th><th>Action</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+        <nav class="staff-pagination" aria-label="Account pages">
+          <button class="admin-button admin-button--ghost" type="button" data-page="${page - 1}" ${page <= 1 ? "disabled" : ""}>Previous</button>
+          <span>Page ${page}</span>
+          <button class="admin-button admin-button--ghost" type="button" data-page="${page + 1}" ${!hasMore ? "disabled" : ""}>Next</button>
+        </nav>
+      `;
+
+      list.querySelectorAll("[data-save-role]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const userId = button.dataset.saveRole;
+          const roleSelect = button.closest("tr").querySelector("[data-staff-role]");
+          button.disabled = true;
+          button.textContent = "Saving…";
+
+          try {
+            await invokeStaffApi({ action: "set-role", userId, role: roleSelect.value });
+            window.showAdminToast("Account role updated.");
+            await loadUsers(currentPage);
+          } catch (error) {
+            console.error("Account role update failed:", error);
+            window.showAdminToast(error.message || "The account role could not be updated.", "error");
+            button.disabled = false;
+            button.textContent = "Save role";
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-page]").forEach((button) => {
+        button.addEventListener("click", () => loadUsers(Number(button.dataset.page)));
+      });
     } catch (error) {
-      console.error("Staff invitation failed:", error);
-      status.textContent = error.message || "The invitation could not be sent. Please try again.";
-      window.showAdminToast(status.textContent, "error");
-    } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = "Send invitation";
+      console.error("Staff accounts could not be loaded:", error);
+      list.innerHTML = `<div class="error-state" role="alert"><p>${escapeHtml(error.message || "Accounts could not be loaded.")}</p><button id="staff-retry" class="admin-button admin-button--ghost" type="button">Try again</button></div>`;
+      list.querySelector("#staff-retry").addEventListener("click", () => loadUsers(currentPage));
     }
-  });
+  }
+
+  container.querySelector("#staff-refresh").addEventListener("click", () => loadUsers(currentPage));
+  await loadUsers();
 }
