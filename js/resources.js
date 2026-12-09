@@ -44,7 +44,7 @@ async function loadResources() {
     const supabase = await getSupabase();
     const { data, error } = await supabase
       .from("resources")
-      .select("*,cover_asset:media_assets(*),document_asset:media_assets(*)")
+      .select("*,cover_asset:media_assets!resources_cover_asset_id_fkey(*),document_asset:media_assets!resources_document_asset_id_fkey(*)")
       .eq("is_published", true)
       .order("publication_date", { ascending: false });
     if (error) throw error;
