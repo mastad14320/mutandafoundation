@@ -354,7 +354,9 @@ $$;
 │       ├── 002_rls_and_storage.sql
 │       ├── 003_public_signup_and_user_roles.sql
 │       ├── 004_profile_email_sync.sql
-│       └── 005_admin_role_management_rpc.sql
+│       ├── 005_admin_role_management_rpc.sql
+│       ├── 006_contact_settings.sql
+│       └── 007_auth_signup_repair.sql
 ├── spec.md
 ├── context.md
 └── build_phases.md

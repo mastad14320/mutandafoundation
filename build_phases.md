@@ -75,6 +75,7 @@ Treat phases as sequential milestones. Verify each phase before moving to the ne
 - Run `supabase/migrations/003_public_signup_and_user_roles.sql` so new accounts automatically receive the restricted `user` role.
 - Run `supabase/migrations/004_profile_email_sync.sql` to backfill account emails into admin-readable profiles. The Staff Access table reads these through the existing admin-only RLS policy, so loading email addresses does not depend on the Edge Function.
 - Run `supabase/migrations/005_admin_role_management_rpc.sql` to enable authenticated admin-only role changes through Postgres while preventing self-demotion or removal of the last admin.
+- Run `supabase/migrations/007_auth_signup_repair.sql` to normalize legacy profile role constraints and reinstall the auth-user profile trigger.
 
 **Exit Criteria:** Unauthenticated API calls cannot read drafts or modify data; new accounts default to `user`, and promoted staff can sign in and pass `public.is_staff()`.
 

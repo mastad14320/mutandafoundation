@@ -74,6 +74,14 @@ const migrations = fs
   .filter((name) => name.endsWith(".sql"))
   .map((name) => fs.readFileSync(path.join(root, "supabase", "migrations", name), "utf8"))
   .join("\n");
+const signupRepairPath = path.join(root, "supabase", "migrations", "007_auth_signup_repair.sql");
+const signupRepair = fs.existsSync(signupRepairPath)
+  ? fs.readFileSync(signupRepairPath, "utf8")
+  : "";
+const profileEmailSync = fs.readFileSync(
+  path.join(root, "supabase", "migrations", "004_profile_email_sync.sql"),
+  "utf8",
+);
 
 for (const table of [
   "profiles",
@@ -112,6 +120,15 @@ if (!migrations.includes("set_profile_role") ||
 if (!migrations.includes("add column if not exists email text") ||
     !migrations.includes("after update of email on auth.users")) {
   errors.push("Migration: staff account emails must be available and kept in sync");
+}
+if (!signupRepair.includes("alter column role set default 'user'") ||
+    !signupRepair.includes("pg_get_constraintdef(oid) ~* '\\mrole\\M'") ||
+    !signupRepair.includes("check (role in ('user', 'admin', 'editor'))") ||
+    !signupRepair.includes("after insert on auth.users") ||
+    !signupRepair.includes("insert into public.profiles as profile") ||
+    !profileEmailSync.includes("insert into public.profiles as profile") ||
+    !signupRepair.includes("on conflict (id) do update")) {
+  errors.push("Migration: signup repair must allow the user role and maintain auth profiles");
 }
 if (!migrations.includes("'contact_settings'") ||
     !migrations.includes("Inquiries: public insert")) {

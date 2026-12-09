@@ -204,7 +204,7 @@
 .hero h1 {
   max-width: 48rem;
   margin: 0 0 var(--space-5);
-  font-size: clamp(2.25rem, 9vw, var(--text-5xl));
+  font-size: var(--text-display);
   line-height: 1.02;
   letter-spacing: -0.035em;
   text-wrap: balance;
@@ -214,7 +214,7 @@
   max-width: 42rem;
   margin: 0 0 var(--space-8);
   color: rgb(255 255 255 / 90%);
-  font-size: clamp(var(--text-base), 2.8vw, var(--text-xl));
+  font-size: var(--text-lead);
   text-wrap: pretty;
 }
 
@@ -350,7 +350,7 @@
 
 .cta-banner h2 {
   margin: 0 0 var(--space-3);
-  font-size: clamp(1.75rem, 6vw, var(--text-4xl));
+  font-size: var(--text-page-title);
   line-height: 1.12;
 }
 
@@ -369,7 +369,7 @@
 
 .page-hero h1 {
   margin: 0 0 var(--space-3);
-  font-size: clamp(2.1rem, 7vw, var(--text-5xl));
+  font-size: var(--text-page-title);
   line-height: 1.08;
   text-wrap: balance;
 }
@@ -378,7 +378,7 @@
   max-width: 44rem;
   margin: 0;
   color: rgb(255 255 255 / 84%);
-  font-size: clamp(var(--text-base), 2.5vw, var(--text-lg));
+  font-size: var(--text-lead);
   text-wrap: pretty;
 }
 
@@ -667,6 +667,7 @@
 .partner-card h3 {
   margin: var(--space-2) 0;
   color: var(--color-navy);
+  font-size: var(--text-card-title);
   line-height: 1.25;
   text-wrap: balance;
 }
@@ -731,7 +732,7 @@
 .card-location,
 .card-date {
   margin-block: var(--space-2) 0;
-  font-size: var(--text-sm);
+  font-size: var(--text-meta);
   font-weight: 700;
 }
 
@@ -905,7 +906,7 @@
 .resource-meta {
   justify-content: space-between;
   margin-block: var(--space-4);
-  font-size: var(--text-sm);
+  font-size: var(--text-meta);
 }
 
 .article-detail {
@@ -925,14 +926,14 @@
 .article-detail h1 {
   margin: var(--space-2) 0;
   color: var(--color-navy);
-  font-size: clamp(2rem, 7vw, var(--text-5xl));
+  font-size: var(--text-page-title);
   line-height: 1.08;
   text-wrap: balance;
 }
 
 .article-summary {
   color: var(--color-slate);
-  font-size: clamp(var(--text-lg), 3vw, var(--text-xl));
+  font-size: var(--text-lead);
   text-wrap: pretty;
 }
 
@@ -1041,6 +1042,34 @@
 }
 
 @media (max-width: 30rem) {
+  .hero h1 {
+    font-size: clamp(1.9rem, 8vw, 2.25rem);
+    line-height: 1.06;
+  }
+
+  .page-hero h1 {
+    font-size: clamp(1.8rem, 7vw, 2.1rem);
+  }
+
+  .cta-banner h2 {
+    font-size: clamp(1.5rem, 6vw, 1.75rem);
+  }
+
+  .article-detail h1 {
+    font-size: clamp(1.7rem, 7vw, 2rem);
+  }
+
+  .project-card h2,
+  .news-card h2,
+  .resource-card h2,
+  .info-card h2,
+  .programme-card h3,
+  .value-card h3,
+  .objective-card h3,
+  .partner-card h3 {
+    font-size: 1.15rem;
+  }
+
   .button-row .button {
     flex: 1 1 100%;
   }

@@ -34,7 +34,7 @@ begin
     assigned_role := new.raw_user_meta_data->>'staff_role';
   end if;
 
-  insert into public.profiles (id, role, email, display_name)
+  insert into public.profiles as profile (id, role, email, display_name)
   values (
     new.id,
     assigned_role,
