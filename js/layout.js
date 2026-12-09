@@ -76,6 +76,13 @@ function renderFooter() {
           <li>Office: <span>To be confirmed</span></li>
         </ul>
       </div>
+      <div>
+        <h2>Account</h2>
+        <ul>
+          <li><a href="login.html">Sign in</a></li>
+          <li><a href="login.html#signup-title">Create account</a></li>
+        </ul>
+      </div>
     </div>
     <div class="footer-bottom container">
       <span>&copy; ${new Date().getFullYear()} Mutanda Foundation – Uganda</span>
