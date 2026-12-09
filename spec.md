@@ -102,7 +102,7 @@ Designed specifically for non-technical Foundation staff:
   - One-click **Publish / Unpublish** switch on every table row.
   - Confirmation modal before deleting any record or media file.
   - Automatic toast notifications (*"Changes saved and live on website"*).
-  - Account role changes are handled by an admin-authorized Supabase Edge Function; its service-role key is never exposed to the browser.
+  - Account role changes use a database function that verifies admin access and prevents removing the last administrator.
 
 ## 5. Security, Accessibility & SEO
 

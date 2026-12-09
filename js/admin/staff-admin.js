@@ -20,18 +20,6 @@ export async function initStaffAdmin(supabase) {
   const list = container.querySelector("#staff-account-list");
   let currentPage = 1;
 
-  async function invokeStaffApi(body) {
-    const { data, error } = await supabase.functions.invoke("manage-staff", { body });
-    if (error) {
-      const response = error.context instanceof Response
-        ? await error.context.clone().json()
-        : null;
-      throw new Error(response?.error || error.message);
-    }
-    if (data?.error) throw new Error(data.error);
-    return data;
-  }
-
   async function loadUsers(page = 1) {
     currentPage = page;
     list.innerHTML = '<div class="loading-state" role="status"><span class="spinner" aria-hidden="true"></span><span>Loading accounts…</span></div>';
@@ -89,7 +77,11 @@ export async function initStaffAdmin(supabase) {
           button.textContent = "Saving…";
 
           try {
-            await invokeStaffApi({ action: "set-role", userId, role: roleSelect.value });
+            const { error } = await supabase.rpc("set_profile_role", {
+              target_profile_id: userId,
+              target_role: roleSelect.value,
+            });
+            if (error) throw error;
             window.showAdminToast("Account role updated.");
             await loadUsers(currentPage);
           } catch (error) {

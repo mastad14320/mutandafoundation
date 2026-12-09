@@ -74,7 +74,7 @@ Treat phases as sequential milestones. Verify each phase before moving to the ne
   - Only authenticated users passing `public.is_staff()` can insert, update, or delete content and upload/delete storage files.
 - Run `supabase/migrations/003_public_signup_and_user_roles.sql` so new accounts automatically receive the restricted `user` role.
 - Run `supabase/migrations/004_profile_email_sync.sql` to backfill account emails into admin-readable profiles. The Staff Access table reads these through the existing admin-only RLS policy, so loading email addresses does not depend on the Edge Function.
-- Deploy `supabase/functions/manage-staff` with JWT verification enabled. Set the `APP_ALLOWED_ORIGINS` function secret to the exact deployed website origin(s), and keep the service-role key in Supabase's function secrets only.
+- Run `supabase/migrations/005_admin_role_management_rpc.sql` to enable authenticated admin-only role changes through Postgres while preventing self-demotion or removal of the last admin.
 
 **Exit Criteria:** Unauthenticated API calls cannot read drafts or modify data; new accounts default to `user`, and promoted staff can sign in and pass `public.is_staff()`.
 
@@ -134,7 +134,7 @@ Treat phases as sequential milestones. Verify each phase before moving to the ne
 
 **Work:**
 - Test anonymous vs. authenticated RLS rules across every table and Storage bucket.
-- Verify new signups receive only the `user` role, editors cannot invoke `manage-staff`, and admins can promote/demote accounts without removing the last admin.
+- Verify new signups receive only the `user` role, non-admins cannot change account roles, and admins can promote/demote accounts without removing the last admin.
 - Verify XSS escaping on all text fields and confirm zero secret keys exist in frontend files.
 - Test responsive layouts (`320px` mobile, tablet, desktop), keyboard navigation, broken links, and PDF downloads.
 - Configure custom domain (`mutandafoundation.org`) and HTTPS once confirmed by the Foundation.

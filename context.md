@@ -61,8 +61,8 @@ This is an **MVP** built with **plain HTML, CSS, and Vanilla JavaScript** connec
 - Static hosting deploys pull requests as previews and `main` as production.
 - Public Supabase credentials (`SUPABASE_URL` and `SUPABASE_ANON_KEY`) live in a single configuration module (`js/config.js`).
 - **CRITICAL SECURITY RULE:** Never put `SUPABASE_SERVICE_ROLE_KEY` or any private email API secret in frontend JavaScript or HTML files.
-- The `manage-staff` Edge Function verifies the caller's Supabase session and `admin` profile role before using its server-side service-role key to list accounts or change roles.
-- Configure the Edge Function's comma-separated `APP_ALLOWED_ORIGINS` secret for the deployed site. Allow the site's `/login.html` URL in Supabase Auth redirect URL settings for email confirmation.
+- Account role changes use the `public.set_profile_role` database function, which verifies the current admin role and prevents self-demotion or removal of the last admin. Authenticated clients cannot directly update profile rows.
+- Allow the site's `/login.html` URL in Supabase Auth redirect URL settings for email confirmation.
 - Separate Supabase projects should be used for development/staging and production where practical.
 
 ## 5. Roles and Authorisation
@@ -90,7 +90,7 @@ Because this is a client-side static frontend talking directly to Supabase, **UI
 - Performs all Editor actions
 - Manages registered account roles in `public.profiles`, promoting users to `admin` or `editor` or returning them to `user`
 
-The initial admin account is bootstrapped in the Supabase Dashboard. Enable Supabase Auth public sign-up; a database trigger assigns each new account the `user` role. Only an admin can change account roles through the `manage-staff` Supabase Edge Function. Keep its service-role key in Supabase secrets only.
+The initial admin account is bootstrapped in the Supabase Dashboard. Enable Supabase Auth public sign-up; a database trigger assigns each new account the `user` role. Only an admin can change account roles through the protected `public.set_profile_role` database function.
 
 ## 6. Public Information Architecture
 
@@ -348,14 +348,12 @@ $$;
 │   └── logo/
 │       └── mutanda-logo.png
 ├── supabase/
-│   ├── functions/
-│   │   └── manage-staff/
-│   │       └── index.ts   # Admin-authorized role changes; service key stays server-side
 │   └── migrations/
 │       ├── 001_initial_schema.sql
 │       ├── 002_rls_and_storage.sql
-│       └── 003_public_signup_and_user_roles.sql
-│       └── 004_profile_email_sync.sql
+│       ├── 003_public_signup_and_user_roles.sql
+│       ├── 004_profile_email_sync.sql
+│       └── 005_admin_role_management_rpc.sql
 ├── spec.md
 ├── context.md
 └── build_phases.md

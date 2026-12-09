@@ -104,8 +104,10 @@ if (!migrations.includes("after insert on auth.users") ||
   errors.push("Migration: new auth accounts must default to the user role");
 }
 if (!migrations.includes("set_profile_role") ||
-    !migrations.includes("grant execute on function public.set_profile_role(uuid, text) to service_role")) {
-  errors.push("Migration: account role changes must use the protected service-role function");
+    !migrations.includes("grant execute on function public.set_profile_role(uuid, text) to authenticated") ||
+    !migrations.includes("if not public.is_admin() then") ||
+    !migrations.includes("revoke update on public.profiles from authenticated")) {
+  errors.push("Migration: account role changes must use the protected admin-only database function");
 }
 if (!migrations.includes("add column if not exists email text") ||
     !migrations.includes("after update of email on auth.users")) {
@@ -120,6 +122,10 @@ const staffAdminScript = fs.readFileSync(path.join(root, "js", "admin", "staff-a
 if (!staffAdminScript.includes('.from("profiles")') ||
     !staffAdminScript.includes('.select("id,email,display_name,role,created_at"')) {
   errors.push("Staff Access: accounts must load from admin-readable profiles");
+}
+if (!staffAdminScript.includes('supabase.rpc("set_profile_role"') ||
+    staffAdminScript.includes("functions.invoke")) {
+  errors.push("Staff Access: role changes must not depend on an Edge Function");
 }
 
 const config = fs.readFileSync(path.join(root, "js", "config.js"), "utf8");
