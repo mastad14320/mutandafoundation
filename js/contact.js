@@ -1,12 +1,53 @@
 import { getSupabase } from "./supabase-client.js";
 import { CONTACT_EMAIL_HOOK_URL } from "./config.js";
-import { escapeHtml } from "./utils.js";
+import { escapeHtml, safeUrl } from "./utils.js";
 
 const form = document.querySelector("#contact-form");
 const alertBox = document.querySelector("#contact-alert");
 const submitButton = document.querySelector("#contact-submit");
 const message = document.querySelector("#message");
 const messageCount = document.querySelector("#message-count");
+
+async function loadContactInformation() {
+  const container = document.querySelector("#contact-information");
+  if (!container) return null;
+  try {
+    const supabase = await getSupabase();
+    const { data, error } = await supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "contact_settings")
+      .maybeSingle();
+    if (error) throw error;
+    const value = data?.value || {};
+    const phone = String(value.phone || "").trim();
+    const email = String(value.email || "").trim();
+    const office = String(value.officeAddress || "").trim() || "To be confirmed";
+    const socialLinks = [
+      ["Facebook", value.facebookUrl],
+      ["Instagram", value.instagramUrl],
+      ["LinkedIn", value.linkedinUrl],
+      ["X", value.xUrl],
+    ].filter(([, url]) => String(url || "").trim());
+    container.innerHTML = `
+      <h2>Contact information</h2>
+      ${phone ? `<p><strong>Telephone:</strong> <a href="tel:${escapeHtml(phone.replace(/[^+\d]/g, ""))}">${escapeHtml(phone)}</a></p>` : ""}
+      ${email ? `<p><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></p>` : "<p><strong>Email:</strong> To be confirmed</p>"}
+      <p><strong>Office location:</strong> ${escapeHtml(office)}</p>
+      ${socialLinks.length ? `<p><strong>Social:</strong> ${socialLinks.map(([label, url]) => `<a href="${escapeHtml(safeUrl(url, "#"))}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`).join(" · ")}</p>` : ""}
+    `;
+    return value;
+  } catch (error) {
+    console.warn("Contact information could not be loaded:", error.message);
+    container.innerHTML = "<h2>Contact information</h2><p>Telephone and office details are currently unavailable.</p>";
+    return null;
+  }
+}
+
+let contactSettings = null;
+loadContactInformation().then((value) => {
+  contactSettings = value;
+});
 
 message?.addEventListener("input", () => {
   messageCount.textContent = String(message.value.length);
@@ -69,6 +110,7 @@ form?.addEventListener("submit", async (event) => {
       message: body,
       privacy_acknowledged: true,
       status: "new",
+      delivery_email: String(contactSettings?.notificationEmail || contactSettings?.email || "").trim() || null,
     });
     if (error) throw error;
 
@@ -77,7 +119,14 @@ form?.addEventListener("submit", async (event) => {
         const hookResponse = await fetch(CONTACT_EMAIL_HOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, email, phone, subject, message: body }),
+          body: JSON.stringify({
+            name,
+            email,
+            phone,
+            subject,
+            message: body,
+            recipientEmail: contactSettings?.notificationEmail || contactSettings?.email || "",
+          }),
         });
         if (!hookResponse.ok) {
           throw new Error(`Email notification returned ${hookResponse.status}`);

@@ -123,6 +123,7 @@ Treat phases as sequential milestones. Verify each phase before moving to the ne
 4. **Projects & Activities (`projects-admin.js`):** Add/edit projects or activities, select Programme Area, set status (`Planned`, `Ongoing`, `Completed`), dates, location, photo, and Publish toggle.
 5. **News & Updates (`news-admin.js`):** Add/edit news posts with automatic slug generation, cover photo upload, summary, body editor, and Publish toggle.
 6. **Reports & Publications (`resources-admin.js`):** Upload PDF documents (with validation), attach optional cover image, set category and publication date, and Publish toggle.
+7. **Contact Information (`contact-admin.js`):** Update the public phone, email, office location, social links, and enquiry notification recipient.
 
 **Exit Criteria:** Staff can add, edit, publish, unpublish, and delete items in every module, and changes immediately reflect on the public website.
 

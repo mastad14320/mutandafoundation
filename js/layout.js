@@ -1,4 +1,33 @@
+import { getSupabase } from "./supabase-client.js";
+import { escapeHtml, safeUrl } from "./utils.js";
+
 const currentPage = window.location.pathname.split("/").pop() || "index.html";
+
+const defaultContact = {
+  phone: "0709458391",
+  email: "",
+  officeAddress: "To be confirmed",
+  facebookUrl: "",
+  instagramUrl: "",
+  linkedinUrl: "",
+  xUrl: "",
+};
+
+async function loadContactSettings() {
+  try {
+    const supabase = await getSupabase();
+    const { data, error } = await supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "contact_settings")
+      .maybeSingle();
+    if (error) throw error;
+    return { ...defaultContact, ...(data?.value || {}) };
+  } catch (error) {
+    console.warn("Contact settings could not be loaded:", error.message);
+    return defaultContact;
+  }
+}
 
 function navLink(href, label) {
   const active = currentPage === href ? ' aria-current="page"' : "";
@@ -46,9 +75,19 @@ function renderHeader() {
   });
 }
 
-function renderFooter() {
+async function renderFooter() {
   const footer = document.querySelector("[data-site-footer]");
   if (!footer) return;
+  const contact = await loadContactSettings();
+  const phone = String(contact.phone || "").trim();
+  const email = String(contact.email || "").trim();
+  const office = String(contact.officeAddress || "").trim() || "To be confirmed";
+  const socialLinks = [
+    ["Facebook", contact.facebookUrl],
+    ["Instagram", contact.instagramUrl],
+    ["LinkedIn", contact.linkedinUrl],
+    ["X", contact.xUrl],
+  ].filter(([, url]) => String(url || "").trim());
 
   footer.innerHTML = `
     <div class="footer-grid container">
@@ -71,9 +110,10 @@ function renderFooter() {
       <div>
         <h2>Contact</h2>
         <ul>
-          <li>Telephone: <span>0709458391</span> <small>(to be reconfirmed)</small></li>
-          <li>Email: <span>To be confirmed</span></li>
-          <li>Office: <span>To be confirmed</span></li>
+          ${phone ? `<li>Telephone: <a href="tel:${escapeHtml(phone.replace(/[^+\d]/g, ""))}">${escapeHtml(phone)}</a></li>` : ""}
+          ${email ? `<li>Email: <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></li>` : "<li>Email: <span>To be confirmed</span></li>"}
+          <li>Office: <span>${escapeHtml(office)}</span></li>
+          ${socialLinks.length ? `<li>${socialLinks.map(([label, url]) => `<a href="${escapeHtml(safeUrl(url, "#"))}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`).join(" · ")}</li>` : ""}
         </ul>
       </div>
       <div>

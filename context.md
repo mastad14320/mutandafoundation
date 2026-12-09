@@ -29,6 +29,7 @@ This is an **MVP** built with **plain HTML, CSS, and Vanilla JavaScript** connec
   - Projects and activities (aligned with the 6 core programme areas)
   - News and updates
   - Reports and publications
+  - Contact information and enquiry delivery settings
 - Contact form and enquiry submission
 
 ### Explicitly out of scope unless separately approved

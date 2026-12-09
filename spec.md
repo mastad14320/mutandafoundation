@@ -35,6 +35,7 @@ Deliver a clean, zero-build public website paired with an intuitive, password-pr
   4. **Projects & Activities** (Type: Project or Activity, Programme Area, status, dates, location, summary, full description, photo)
   5. **News & Updates** (Title, auto-generated slug, summary, full article body, cover image, publish date)
   6. **Reports & Publications** (Title, category, description, publication date, optional cover image, downloadable PDF file)
+  7. **Contact Information** (Public telephone, email, office location, social links, and enquiry delivery email)
 - Working Contact & Partnership Enquiry Form
 
 ### Excluded from MVP

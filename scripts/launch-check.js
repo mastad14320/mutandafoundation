@@ -113,6 +113,10 @@ if (!migrations.includes("add column if not exists email text") ||
     !migrations.includes("after update of email on auth.users")) {
   errors.push("Migration: staff account emails must be available and kept in sync");
 }
+if (!migrations.includes("'contact_settings'") ||
+    !migrations.includes("add column if not exists delivery_email text")) {
+  errors.push("Migration: editable contact settings and enquiry delivery address are missing");
+}
 
 const loginScript = fs.readFileSync(path.join(root, "js", "login.js"), "utf8");
 if (!loginScript.includes("supabase.auth.signUp")) {
