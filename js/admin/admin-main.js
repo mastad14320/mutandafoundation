@@ -8,6 +8,7 @@ import { initPartnersAdmin } from "./partners-admin.js";
 import { initProjectsAdmin } from "./projects-admin.js";
 import { initNewsAdmin } from "./news-admin.js";
 import { initResourcesAdmin } from "./resources-admin.js";
+import { initStaffAdmin } from "./staff-admin.js";
 
 const auth = await requireStaff();
 if (!auth) {
@@ -21,6 +22,11 @@ if (!auth) {
   document.querySelector("#staff-name").textContent = displayName;
   document.querySelector("#staff-avatar").textContent =
     String(displayName).trim().charAt(0).toUpperCase() || "S";
+
+  if (profile.role !== "admin") {
+    document.querySelector('[data-tab="staff"]')?.remove();
+    document.querySelector('[data-panel="staff"]')?.remove();
+  }
 
   const tabButtons = [...document.querySelectorAll("[data-tab]")];
   const panels = [...document.querySelectorAll("[data-panel]")];
@@ -72,6 +78,7 @@ if (!auth) {
     initProjectsAdmin(),
     initNewsAdmin(),
     initResourcesAdmin(),
+    ...(profile.role === "admin" ? [initStaffAdmin(supabase)] : []),
   ]);
 
   sidebarToggle?.addEventListener("click", () => {

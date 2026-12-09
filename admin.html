@@ -23,6 +23,7 @@
       <button type="button" class="admin-tab" data-tab="news" aria-selected="false" role="tab">News &amp; Updates</button>
       <button type="button" class="admin-tab" data-tab="resources" aria-selected="false" role="tab">Reports &amp; Publications</button>
       <button type="button" class="admin-tab" data-tab="media" aria-selected="false" role="tab">Media Library</button>
+      <button type="button" class="admin-tab" data-tab="staff" aria-selected="false" role="tab">Staff Access</button>
     </nav>
     <button id="sign-out" class="admin-button admin-button--ghost sign-out" type="button">Sign out</button>
   </aside>
@@ -63,6 +64,9 @@
         <div id="media-library" class="media-library">
           <div class="loading-state" role="status"><span class="spinner" aria-hidden="true"></span><span>Loading media…</span></div>
         </div>
+      </section>
+      <section class="admin-panel" id="panel-staff" role="tabpanel" data-panel="staff" hidden>
+        <div id="staff-management"></div>
       </section>
     </div>
   </main>

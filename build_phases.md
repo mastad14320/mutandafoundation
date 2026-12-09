@@ -68,6 +68,7 @@ Treat phases as sequential milestones. Verify each phase before moving to the ne
   - `resources`
   - `contact_inquiries`
 - Configure **Supabase Auth**: disable public sign-up in Auth settings; create the initial Admin user and insert their `admin` row into `public.profiles`.
+- Deploy `supabase/functions/invite-staff` with JWT verification enabled. Configure the `APP_BASE_URL` and `APP_ALLOWED_ORIGINS` function secrets and allow `${APP_BASE_URL}/login.html?invite=1` in Auth redirect URLs. Keep the service-role key in Supabase's function secrets only.
 - Create the `public-media` Storage bucket with file size and MIME type limits (5 MB images, 20 MB PDFs).
 - Run `supabase/migrations/002_rls_and_storage.sql` to enforce:
   - Anonymous visitors can read only `is_published = true` rows and `public-media` files, and insert into `contact_inquiries`.
@@ -102,7 +103,9 @@ Treat phases as sequential milestones. Verify each phase before moving to the ne
 - Build `js/admin/auth-guard.js` to verify active Supabase session + `public.profiles` staff role before displaying `admin.html`.
 - Build `admin.html` and `css/admin.css` with:
   - Clean sidebar/top tab navigation (**Homepage Hero**, **Leadership & Governance**, **Partnerships & Donors**, **Projects & Activities**, **News & Updates**, **Reports & Publications**, **Media Library**).
+  - Admin-only **Staff Access** invitation form for selecting an email and assigning `admin` or `editor`; invited staff choose their own password from the email link.
   - Shared toast notification system, confirmation modals, and `js/admin/media-picker.js` (drag-and-drop uploader + visual thumbnail selector).
+- Extend `login.html` and `js/login.js` to accept a valid invitation session and let the recipient set a password before opening the staff workspace.
 
 **Exit Criteria:** Unauthenticated visitors are redirected to `login.html`; staff can sign in, switch tabs effortlessly, upload images/PDFs, and sign out.
 
@@ -130,6 +133,7 @@ Treat phases as sequential milestones. Verify each phase before moving to the ne
 
 **Work:**
 - Test anonymous vs. authenticated RLS rules across every table and Storage bucket.
+- Verify editors cannot invoke `invite-staff`, admins can invite each role, and invitation links lead to password setup without enabling public registration.
 - Verify XSS escaping on all text fields and confirm zero secret keys exist in frontend files.
 - Test responsive layouts (`320px` mobile, tablet, desktop), keyboard navigation, broken links, and PDF downloads.
 - Configure custom domain (`mutandafoundation.org`) and HTTPS once confirmed by the Foundation.

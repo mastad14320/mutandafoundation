@@ -97,11 +97,13 @@ Designed specifically for non-technical Foundation staff:
   5. **News & Updates** — Write articles with automatic URL slug generation, upload cover image, toggle Published/Draft.
   6. **Reports & Publications** — Upload PDF reports (up to 20 MB), add optional cover image, set category and date, toggle Published/Draft.
   7. **Media Library** — Browse all uploaded images and PDFs, edit alt text, see file sizes, and safely delete unused files.
+  8. **Staff Access (admins only)** — Invite an admin or editor by email. The recipient follows a secure invitation link and sets their own password; public sign-up remains disabled.
 - **Built-in Safeguards for Staff:**
   - Drag-and-drop file upload with instant image preview and file-size/type feedback.
   - One-click **Publish / Unpublish** switch on every table row.
   - Confirmation modal before deleting any record or media file.
   - Automatic toast notifications (*"Changes saved and live on website"*).
+  - Staff invitations are issued by an admin-authorized Supabase Edge Function; its service-role key is never exposed to the browser.
 
 ## 5. Security, Accessibility & SEO
 

@@ -3,11 +3,22 @@
 ## Sign in
 
 1. Open `/login.html`.
-2. Enter the email address and password provided by the Foundation administrator.
+2. Enter the email address and password you set from your invitation email.
 3. Select **Sign in**.
 4. If access is denied, sign out of that account and ask an administrator to confirm the staff role in `public.profiles`.
 
-Use a strong password and do not share login details. Staff accounts must be invited in Supabase; public sign-up must remain disabled.
+Use a strong password and do not share login details. Public sign-up is disabled.
+
+## Invite an admin or editor
+
+Only an administrator can manage staff invitations.
+
+1. Sign in and open **Staff Access** in the sidebar.
+2. Enter the staff member's email address and choose **Editor** or **Admin**.
+3. Select **Send invitation**. The recipient receives an email with a secure link.
+4. The recipient follows the link, chooses and confirms a password, then signs in to the workspace.
+
+If the email address already has a Supabase account, the invitation cannot be sent through this flow. Ask the primary administrator to review that account in Supabase. Do not share or create a password on another person's behalf.
 
 ## Workspace
 
@@ -57,6 +68,7 @@ Only publish verified contact details and approved copy. Do not replace the Foun
 - Confirm the email and password.
 - Confirm the account is invited and staff access is enabled.
 - If the login page reports staff-access restrictions, ask an administrator to check the account role.
+- If an invitation link has expired or was already used, ask an administrator to send a new invitation.
 
 ### A draft does not appear publicly
 

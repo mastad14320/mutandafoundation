@@ -61,6 +61,8 @@ This is an **MVP** built with **plain HTML, CSS, and Vanilla JavaScript** connec
 - Static hosting deploys pull requests as previews and `main` as production.
 - Public Supabase credentials (`SUPABASE_URL` and `SUPABASE_ANON_KEY`) live in a single configuration module (`js/config.js`).
 - **CRITICAL SECURITY RULE:** Never put `SUPABASE_SERVICE_ROLE_KEY` or any private email API secret in frontend JavaScript or HTML files.
+- The `invite-staff` Edge Function verifies the caller's Supabase session and `admin` profile role before using its server-side service-role key to send invitations and create staff profiles.
+- Configure the Edge Function's `APP_BASE_URL` and comma-separated `APP_ALLOWED_ORIGINS` secrets for the deployed site. Allow `${APP_BASE_URL}/login.html?invite=1` in Supabase Auth's redirect URL settings.
 - Separate Supabase projects should be used for development/staging and production where practical.
 
 ## 5. Roles and Authorisation
@@ -82,9 +84,10 @@ Because this is a client-side static frontend talking directly to Supabase, **UI
 ### Admin
 - Performs all Editor actions
 - Manages staff roles in `public.profiles` (assigning `admin` or `editor` to invited Supabase Auth users)
+- Invites admins and editors from the Staff Access tab; recipients set their password through the emailed Supabase invitation link
 - Cannot enable public self-registration
 
-Staff accounts must be invited or created in the Supabase Dashboard; public sign-up must remain disabled.
+The initial admin account is bootstrapped in the Supabase Dashboard. Thereafter, only an admin can send invitations through the `invite-staff` Supabase Edge Function. Keep public sign-up disabled, and keep the Edge Function service-role key in Supabase secrets only.
 
 ## 6. Public Information Architecture
 
@@ -329,6 +332,7 @@ $$;
 │   └── admin/
 │       ├── auth-guard.js   # Redirects unauthenticated/non-staff users to login.html
 │       ├── admin-main.js   # Tab router, toast notifications, shared modal helpers
+│       ├── staff-admin.js  # Admin-only staff invitation form
 │       ├── media-picker.js # Reusable image/PDF uploader & library modal for all forms
 │       ├── hero-admin.js   # Live preview & save for homepage hero
 │       ├── leadership-admin.js
@@ -340,6 +344,9 @@ $$;
 │   └── logo/
 │       └── mutanda-logo.png
 ├── supabase/
+│   ├── functions/
+│   │   └── invite-staff/
+│   │       └── index.ts   # Admin-authorized staff invitations; service key stays server-side
 │   └── migrations/
 │       ├── 001_initial_schema.sql
 │       └── 002_rls_and_storage.sql

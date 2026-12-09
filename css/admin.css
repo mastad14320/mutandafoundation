@@ -51,6 +51,17 @@
   color: var(--color-slate);
 }
 
+.invite-setup h2 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-navy);
+  font-size: var(--text-xl);
+}
+
+.invite-setup > p {
+  margin: 0 0 var(--space-5);
+  color: var(--color-slate);
+}
+
 .login-form,
 .password-field {
   display: grid;
@@ -331,6 +342,44 @@
 
 .module-toolbar p {
   color: var(--color-slate);
+}
+
+.staff-management .module-toolbar {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.staff-invite-form {
+  max-width: 46rem;
+  max-height: none;
+  overflow: visible;
+  padding-top: 0;
+}
+
+.staff-invite-form select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.65rem var(--space-3);
+  color: var(--color-black);
+  background: var(--color-white);
+  border: 1px solid #b8c4d6;
+  border-radius: var(--radius-sm);
+}
+
+.staff-invite-note,
+.staff-invite-status {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-slate);
+  font-size: var(--text-sm);
+}
+
+.staff-invite-status:not(:empty) {
+  padding: var(--space-3);
+  background: #f8fafc;
+  border-radius: var(--radius-sm);
 }
 
 .module-toolbar-actions {

@@ -33,6 +33,21 @@
           Sign in
         </button>
       </form>
+      <section id="invite-setup" class="invite-setup" hidden aria-labelledby="invite-title">
+        <h2 id="invite-title">Set your password</h2>
+        <p id="invite-message">Choose a password to activate your staff account.</p>
+        <form id="invite-password-form" class="login-form" novalidate>
+          <label for="new-password">New password</label>
+          <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="12" required>
+
+          <label for="confirm-password">Confirm password</label>
+          <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="12" required>
+
+          <button id="invite-submit" class="admin-button admin-button--primary login-submit" type="submit">
+            Set password
+          </button>
+        </form>
+      </section>
     </section>
   </main>
   <script type="module" src="js/login.js"></script>
