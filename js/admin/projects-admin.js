@@ -12,6 +12,7 @@ export async function initProjectsAdmin() {
     primaryField: "title",
     secondaryField: "location",
     orderBy: "published_at",
+    publicationTimestamp: true,
     tableColumns: [
       { label: "Type", field: "type", format: (value) => value ? value[0].toUpperCase() + value.slice(1) : "" },
       { label: "Status", field: "status", format: (value) => value ? value[0].toUpperCase() + value.slice(1) : "" },

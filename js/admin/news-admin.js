@@ -12,6 +12,7 @@ export async function initNewsAdmin() {
     primaryField: "title",
     secondaryField: "summary",
     orderBy: "published_at",
+    publicationTimestamp: true,
     tableColumns: [
       { label: "Published date", field: "published_at", format: (value) => value ? new Date(value).toLocaleDateString("en-UG") : "" },
     ],

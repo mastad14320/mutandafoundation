@@ -12,6 +12,7 @@ export async function initResourcesAdmin() {
     primaryField: "title",
     secondaryField: "description",
     orderBy: "publication_date",
+    publicationTimestamp: true,
     tableColumns: [
       { label: "Category", field: "category" },
       { label: "Publication date", field: "publication_date" },

@@ -95,10 +95,10 @@ export async function initCrudModule(config) {
   async function togglePublished(item) {
     if (!item) return;
     const publish = !item.is_published;
-    const payload = {
-      is_published: publish,
-      published_at: publish ? new Date().toISOString() : null,
-    };
+    const payload = { is_published: publish };
+    if (config.publicationTimestamp) {
+      payload.published_at = publish ? new Date().toISOString() : null;
+    }
     const { error } = await supabase.from(config.table).update(payload).eq("id", item.id);
     if (error) {
       window.showAdminToast?.(error.message, "error");
@@ -230,9 +230,11 @@ export async function initCrudModule(config) {
       }
 
       payload.is_published = data.has("is_published");
-      payload.published_at = payload.is_published
-        ? (item?.published_at || new Date().toISOString())
-        : null;
+      if (config.publicationTimestamp) {
+        payload.published_at = payload.is_published
+          ? (item?.published_at || new Date().toISOString())
+          : null;
+      }
       if (config.slugSource) payload.slug = slugify(payload[config.slugSource]);
 
       const submitButton = form.querySelector('button[type="submit"]');
