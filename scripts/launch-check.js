@@ -107,10 +107,19 @@ if (!migrations.includes("set_profile_role") ||
     !migrations.includes("grant execute on function public.set_profile_role(uuid, text) to service_role")) {
   errors.push("Migration: account role changes must use the protected service-role function");
 }
+if (!migrations.includes("add column if not exists email text") ||
+    !migrations.includes("after update of email on auth.users")) {
+  errors.push("Migration: staff account emails must be available and kept in sync");
+}
 
 const loginScript = fs.readFileSync(path.join(root, "js", "login.js"), "utf8");
 if (!loginScript.includes("supabase.auth.signUp")) {
   errors.push("Login: public account signup is missing");
+}
+const staffAdminScript = fs.readFileSync(path.join(root, "js", "admin", "staff-admin.js"), "utf8");
+if (!staffAdminScript.includes('.from("profiles")') ||
+    !staffAdminScript.includes('.select("id,email,display_name,role,created_at"')) {
+  errors.push("Staff Access: accounts must load from admin-readable profiles");
 }
 
 const config = fs.readFileSync(path.join(root, "js", "config.js"), "utf8");

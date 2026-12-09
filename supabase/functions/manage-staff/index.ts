@@ -69,7 +69,7 @@ Deno.serve(async (request) => {
       return respond({ error: "Only an administrator can manage account roles." }, 403, requestOrigin);
     }
 
-    let payload: { action?: unknown; page?: unknown; userId?: unknown; role?: unknown };
+    let payload: { action?: unknown; userId?: unknown; role?: unknown };
     try {
       payload = await request.json();
     } catch {
@@ -79,57 +79,6 @@ Deno.serve(async (request) => {
     const adminClient = createClient(supabaseUrl, serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-
-    if (payload.action === "list") {
-      const page = Number(payload.page ?? 1);
-      if (!Number.isInteger(page) || page < 1 || page > 10000) {
-        return respond({ error: "The account page number is invalid." }, 400, requestOrigin);
-      }
-
-      const perPage = 50;
-      const { data: authData, error: listError } = await adminClient.auth.admin.listUsers({
-        page,
-        perPage,
-      });
-      if (listError) throw listError;
-
-      const authUsers = authData.users;
-      if (authUsers.length) {
-        const { error: profilesError } = await adminClient.from("profiles").upsert(
-          authUsers.map((user) => ({
-            id: user.id,
-            role: "user",
-            display_name: String(user.user_metadata?.display_name || "").trim() || null,
-          })),
-          { onConflict: "id", ignoreDuplicates: true },
-        );
-        if (profilesError) throw profilesError;
-      }
-
-      const userIds = authUsers.map((user) => user.id);
-      const { data: profiles, error: profilesError } = userIds.length
-        ? await adminClient.from("profiles")
-          .select("id,role,display_name")
-          .in("id", userIds)
-        : { data: [], error: null };
-      if (profilesError) throw profilesError;
-
-      const profileById = new Map();
-      for (const profile of profiles || []) profileById.set(profile.id, profile);
-      return respond({
-        users: authUsers.map((user) => {
-          const profile = profileById.get(user.id);
-          return {
-            id: user.id,
-            email: user.email || "",
-            display_name: profile?.display_name || user.user_metadata?.display_name || "",
-            role: profile?.role || "user",
-            confirmed: Boolean(user.email_confirmed_at),
-          };
-        }),
-        hasMore: authUsers.length === perPage,
-      }, 200, requestOrigin);
-    }
 
     if (payload.action === "set-role") {
       const userId = typeof payload.userId === "string" ? payload.userId : "";

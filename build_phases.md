@@ -73,6 +73,7 @@ Treat phases as sequential milestones. Verify each phase before moving to the ne
   - Anonymous visitors can read only `is_published = true` rows and `public-media` files, and insert into `contact_inquiries`.
   - Only authenticated users passing `public.is_staff()` can insert, update, or delete content and upload/delete storage files.
 - Run `supabase/migrations/003_public_signup_and_user_roles.sql` so new accounts automatically receive the restricted `user` role.
+- Run `supabase/migrations/004_profile_email_sync.sql` to backfill account emails into admin-readable profiles. The Staff Access table reads these through the existing admin-only RLS policy, so loading email addresses does not depend on the Edge Function.
 - Deploy `supabase/functions/manage-staff` with JWT verification enabled. Set the `APP_ALLOWED_ORIGINS` function secret to the exact deployed website origin(s), and keep the service-role key in Supabase's function secrets only.
 
 **Exit Criteria:** Unauthenticated API calls cannot read drafts or modify data; new accounts default to `user`, and promoted staff can sign in and pass `public.is_staff()`.

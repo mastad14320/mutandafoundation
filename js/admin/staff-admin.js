@@ -37,17 +37,24 @@ export async function initStaffAdmin(supabase) {
     list.innerHTML = '<div class="loading-state" role="status"><span class="spinner" aria-hidden="true"></span><span>Loading accounts…</span></div>';
 
     try {
-      const { users, hasMore } = await invokeStaffApi({ action: "list", page });
+      const pageSize = 50;
+      const start = (page - 1) * pageSize;
+      const { data: users, count, error } = await supabase
+        .from("profiles")
+        .select("id,email,display_name,role,created_at", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range(start, start + pageSize - 1);
+      if (error) throw error;
+
       if (!users?.length && page === 1) {
         list.innerHTML = '<div class="empty-state"><h3>No accounts yet</h3><p>Registered accounts will appear here.</p></div>';
         return;
       }
 
-      const rows = users.map((user) => `
+      const rows = (users || []).map((user) => `
         <tr>
           <td class="admin-table-title">${escapeHtml(user.display_name || "—")}</td>
           <td>${escapeHtml(user.email || "Email unavailable")}</td>
-          <td><span class="status-pill ${user.confirmed ? "status-pill--published" : "status-pill--draft"}">${user.confirmed ? "Confirmed" : "Unconfirmed"}</span></td>
           <td>
             <label class="visually-hidden" for="staff-role-${escapeHtml(user.id)}">Role for ${escapeHtml(user.email || "account")}</label>
             <select id="staff-role-${escapeHtml(user.id)}" data-staff-role="${escapeHtml(user.id)}">
@@ -63,14 +70,14 @@ export async function initStaffAdmin(supabase) {
       list.innerHTML = `
         <div class="admin-table-wrap">
           <table class="admin-table staff-account-table">
-            <thead><tr><th>Name</th><th>Email</th><th>Email status</th><th>Role</th><th>Action</th></tr></thead>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Action</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
         </div>
         <nav class="staff-pagination" aria-label="Account pages">
           <button class="admin-button admin-button--ghost" type="button" data-page="${page - 1}" ${page <= 1 ? "disabled" : ""}>Previous</button>
           <span>Page ${page}</span>
-          <button class="admin-button admin-button--ghost" type="button" data-page="${page + 1}" ${!hasMore ? "disabled" : ""}>Next</button>
+          <button class="admin-button admin-button--ghost" type="button" data-page="${page + 1}" ${page * pageSize >= (count || 0) ? "disabled" : ""}>Next</button>
         </nav>
       `;
 

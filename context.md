@@ -138,6 +138,7 @@ Store SQL migration files in `supabase/migrations/`. Every table must have RLS e
 create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   role text not null default 'user' check (role in ('user', 'admin', 'editor')),
+  email text,
   display_name text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -349,11 +350,12 @@ $$;
 ├── supabase/
 │   ├── functions/
 │   │   └── manage-staff/
-│   │       └── index.ts   # Admin-authorized account listing/role changes; service key stays server-side
+│   │       └── index.ts   # Admin-authorized role changes; service key stays server-side
 │   └── migrations/
 │       ├── 001_initial_schema.sql
 │       ├── 002_rls_and_storage.sql
 │       └── 003_public_signup_and_user_roles.sql
+│       └── 004_profile_email_sync.sql
 ├── spec.md
 ├── context.md
 └── build_phases.md
