@@ -144,10 +144,8 @@ form?.addEventListener("submit", async (event) => {
     window.location.assign("admin.html");
   } catch (error) {
     console.error("Sign-in failed:", error);
-    const message = /invalid login/i.test(error.message || "")
-      ? "The email or password is incorrect."
-      : "Sign-in is unavailable. Check the connection and try again.";
-    showAlert(message);
+    const message = error instanceof Error ? error.message : String(error);
+    showAlert(message || "Sign-in failed for an unknown reason.");
   } finally {
     submitButton.disabled = false;
     submitButton.textContent = "Sign in";
