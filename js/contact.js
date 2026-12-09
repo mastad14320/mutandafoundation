@@ -1,5 +1,4 @@
 import { getSupabase } from "./supabase-client.js";
-import { CONTACT_EMAIL_HOOK_URL } from "./config.js";
 import { escapeHtml, safeUrl } from "./utils.js";
 
 const form = document.querySelector("#contact-form");
@@ -110,31 +109,8 @@ form?.addEventListener("submit", async (event) => {
       message: body,
       privacy_acknowledged: true,
       status: "new",
-      delivery_email: String(contactSettings?.notificationEmail || contactSettings?.email || "").trim() || null,
     });
     if (error) throw error;
-
-    if (CONTACT_EMAIL_HOOK_URL) {
-      try {
-        const hookResponse = await fetch(CONTACT_EMAIL_HOOK_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name,
-            email,
-            phone,
-            subject,
-            message: body,
-            recipientEmail: contactSettings?.notificationEmail || contactSettings?.email || "",
-          }),
-        });
-        if (!hookResponse.ok) {
-          throw new Error(`Email notification returned ${hookResponse.status}`);
-        }
-      } catch (hookError) {
-        console.warn("Contact email notification could not be delivered:", hookError.message);
-      }
-    }
 
     showAlert("success", "Thank you. Your enquiry has been submitted successfully.");
     form.reset();

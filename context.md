@@ -54,7 +54,7 @@ This is an **MVP** built with **plain HTML, CSS, and Vanilla JavaScript** connec
 - **Supabase Postgres** for application data and content metadata
 - **Supabase Storage** for public images and downloadable PDF publications
 - **Static Hosting** (Vercel, GitHub Pages, or Netlify) with HTTPS/SSL enabled
-- **Contact Form Delivery**: EmailJS / Web3Forms / Formspree or Supabase Edge Function + `contact_inquiries` table (pending maintainer confirmation)
+- **Contact Form Delivery**: Supabase `contact_inquiries` table. Enquiries are viewed by staff in the admin portal; no email delivery is used.
 
 ## 4. Hosting and Environments
 

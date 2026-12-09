@@ -114,8 +114,8 @@ if (!migrations.includes("add column if not exists email text") ||
   errors.push("Migration: staff account emails must be available and kept in sync");
 }
 if (!migrations.includes("'contact_settings'") ||
-    !migrations.includes("add column if not exists delivery_email text")) {
-  errors.push("Migration: editable contact settings and enquiry delivery address are missing");
+    !migrations.includes("Inquiries: public insert")) {
+  errors.push("Migration: editable contact settings and database enquiry submission are missing");
 }
 
 const loginScript = fs.readFileSync(path.join(root, "js", "login.js"), "utf8");

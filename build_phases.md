@@ -17,7 +17,7 @@ Treat phases as sequential milestones. Verify each phase before moving to the ne
 - Confirm official phone number (`0709458391`), active email (`info@mutandafoundation.org`), physical office address, and social media URLs.
 - Collect approved Founder story (Mutanda Rakiibu), Board/Governance names, titles, photos, and any verified Partner/Donor logos.
 - Confirm who will hold the primary `admin` login and which staff members need `editor` accounts.
-- Confirm contact form delivery method (Supabase `contact_inquiries` table + email notification via EmailJS/Web3Forms/Resend Edge Function).
+- Confirm database-only enquiry delivery through the Supabase `contact_inquiries` table.
 
 **Exit Criteria:** Approved content checklist signed off; unverified facts marked as placeholders.
 
@@ -90,7 +90,7 @@ Treat phases as sequential milestones. Verify each phase before moving to the ne
 - `js/projects.js`: Fetch published `projects` with client-side filter buttons (`All`, `Projects`, `Activities`, and by Programme Area) plus detail view modal.
 - `js/news.js`: Render published `news_posts` list and full article detail view when `?slug=...` is present.
 - `js/resources.js`: Render published `resources` with category filter, file size display, and direct PDF download links.
-- `js/contact.js`: Implement client-side validation, honeypot spam trap, submission to `contact_inquiries` (and email notification hook), and clear success/error alerts.
+- `js/contact.js`: Implement client-side validation, honeypot spam trap, submission to `contact_inquiries`, and clear success/error alerts.
 
 **Exit Criteria:** All public pages render live published data, hide drafts, display friendly empty states when tables have 0 published items, and submit contact inquiries reliably.
 

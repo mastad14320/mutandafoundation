@@ -9,6 +9,7 @@ import { initProjectsAdmin } from "./projects-admin.js";
 import { initNewsAdmin } from "./news-admin.js";
 import { initResourcesAdmin } from "./resources-admin.js";
 import { initContactAdmin } from "./contact-admin.js";
+import { initInquiryAdmin } from "./inquiry-admin.js";
 import { initStaffAdmin } from "./staff-admin.js";
 
 const auth = await requireStaff();
@@ -80,6 +81,7 @@ if (!auth) {
     initNewsAdmin(),
     initResourcesAdmin(),
     initContactAdmin(),
+    initInquiryAdmin(supabase),
     ...(profile.role === "admin" ? [initStaffAdmin(supabase)] : []),
   ]);
 

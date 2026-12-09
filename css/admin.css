@@ -376,6 +376,10 @@
   min-width: 46rem;
 }
 
+.inquiry-table {
+  min-width: 52rem;
+}
+
 .staff-pagination {
   display: flex;
   align-items: center;

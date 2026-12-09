@@ -4,7 +4,6 @@ import { escapeHtml, safeUrl } from "../utils.js";
 const defaultContact = {
   phone: "0709458391",
   email: "",
-  notificationEmail: "",
   officeAddress: "To be confirmed",
   facebookUrl: "",
   instagramUrl: "",
@@ -25,7 +24,6 @@ export async function initContactAdmin() {
       <form class="record-form" id="contact-settings-form" novalidate>
         <div class="admin-field"><label for="contact-phone">Telephone</label><input id="contact-phone" name="phone" type="tel" maxlength="40"></div>
         <div class="admin-field"><label for="contact-email">Public email</label><input id="contact-email" name="email" type="email" maxlength="254"></div>
-        <div class="admin-field"><label for="contact-notification-email">Enquiry delivery email</label><input id="contact-notification-email" name="notificationEmail" type="email" maxlength="254"><small>Sent with each enquiry to your configured email notification hook.</small></div>
         <div class="admin-field admin-field--wide"><label for="contact-address">Office location</label><textarea id="contact-address" name="officeAddress" maxlength="500"></textarea></div>
         <div class="admin-field"><label for="contact-facebook">Facebook URL</label><input id="contact-facebook" name="facebookUrl" type="url" maxlength="500"></div>
         <div class="admin-field"><label for="contact-instagram">Instagram URL</label><input id="contact-instagram" name="instagramUrl" type="url" maxlength="500"></div>
@@ -62,7 +60,6 @@ export async function initContactAdmin() {
     const value = {
       phone: String(data.get("phone") || "").trim(),
       email: String(data.get("email") || "").trim(),
-      notificationEmail: String(data.get("notificationEmail") || "").trim(),
       officeAddress: String(data.get("officeAddress") || "").trim() || "To be confirmed",
       facebookUrl: safeUrl(String(data.get("facebookUrl") || "").trim(), ""),
       instagramUrl: safeUrl(String(data.get("instagramUrl") || "").trim(), ""),
