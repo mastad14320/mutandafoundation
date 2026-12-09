@@ -14,7 +14,6 @@ export async function initLeadershipAdmin() {
     orderBy: "display_order",
     tableColumns: [
       { label: "Category", field: "category", format: (value) => value ? value[0].toUpperCase() + value.slice(1) : "" },
-      { label: "Order", field: "display_order" },
     ],
     fields: [
       { name: "name", label: "Full name", required: true, wide: true },
@@ -25,7 +24,6 @@ export async function initLeadershipAdmin() {
         { value: "executive", label: "Executive" },
         { value: "governance", label: "Governance & Oversight" },
       ] },
-      { name: "display_order", label: "Display order", type: "number", default: 0 },
       { name: "biography", label: "Biography", type: "textarea", wide: true },
       { name: "image_asset_id", label: "Portrait", asset: true, kind: "image", wide: true },
     ],
